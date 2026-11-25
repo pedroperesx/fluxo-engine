@@ -1,0 +1,56 @@
+{
+  "id": "qualificacao-lead",
+  "name": "Qualificação de lead",
+  "variables": { "canal": "site" },
+  "start": "boas-vindas",
+  "blocks": {
+    "boas-vindas": {
+      "type": "message",
+      "text": "Olá! Sou o assistente da Acme. Vou fazer 2 perguntas rápidas.",
+      "next": "nome"
+    },
+    "nome": {
+      "type": "ask",
+      "text": "Como você se chama?",
+      "saveAs": "nome",
+      "next": "empresa"
+    },
+    "empresa": {
+      "type": "ask",
+      "text": "Prazer, {{nome}}! Quantas pessoas trabalham na sua empresa?",
+      "saveAs": "funcionarios",
+      "choices": ["1-10", "11-50", "51+"],
+      "retryText": "Escolha uma das faixas: 1-10, 11-50 ou 51+.",
+      "next": "score"
+    },
+    "score": {
+      "type": "webhook",
+      "method": "POST",
+      "url": "https://crm.exemplo.com/api/leads/score",
+      "body": { "nome": "{{nome}}", "funcionarios": "{{funcionarios}}", "canal": "{{canal}}" },
+      "saveAs": "score",
+      "pick": "score",
+      "next": "rotear",
+      "onError": "fallback"
+    },
+    "rotear": {
+      "type": "condition",
+      "branches": [
+        { "when": { "var": "score", "op": "gt", "value": "70" }, "next": "vendas" }
+      ],
+      "else": "conteudo"
+    },
+    "vendas": {
+      "type": "end",
+      "text": "{{nome}}, um especialista vai falar com você hoje mesmo. 🚀"
+    },
+    "conteudo": {
+      "type": "end",
+      "text": "Obrigado, {{nome}}! Vou te mandar nosso guia para começar."
+    },
+    "fallback": {
+      "type": "end",
+      "text": "Obrigado, {{nome}}! Nossa equipe vai entrar em contato."
+    }
+  }
+}

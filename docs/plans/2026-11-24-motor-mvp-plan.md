@@ -74,16 +74,16 @@ no composition root (`src/http/app.ts`).
 
 ### Tarefa 7 — API HTTP
 
-- [ ] `src/http/app.ts` (`buildApp(deps)`), `src/http/routes.ts`, `src/http/error-handler.ts`,
+- [x] `src/http/app.ts` (`buildApp(deps)`), `src/http/routes.ts`, `src/http/error-handler.ts`,
       `src/http/main.ts`.
-- [ ] Mapa `code → status`: `FLOW_INVALID 422`, `*_NOT_FOUND 404`, `SESSION_NOT_AWAITING 409`,
+- [x] Mapa `code → status`: `FLOW_INVALID 422`, `*_NOT_FOUND 404`, `SESSION_NOT_AWAITING 409`,
       `VALIDATION 400`, resto `500` sem vazar mensagem interna.
-- [ ] Testes com `app.inject()`: ciclo completo do fluxo de exemplo; 422 com lista de erros; 404;
+- [x] Testes com `app.inject()`: ciclo completo do fluxo de exemplo; 422 com lista de erros; 404;
       409; corpo inválido → 400.
 
 ### Tarefa 8 — Exemplo e documentação
 
-- [ ] `examples/lead.json` usado pelo teste de ponta a ponta.
+- [x] `examples/lead.json` usado pelo teste de ponta a ponta.
 - [ ] `docs/arquitetura.md`, `docs/blocos.md`, `README.md`.
 
 ### Tarefa 9 — Revisão
