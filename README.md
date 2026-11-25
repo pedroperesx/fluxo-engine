@@ -106,6 +106,8 @@ Dois achados da revisão que ilustram por que o processo existe:
 
 Esses artefatos são versões limpas, escritas do zero para este projeto, do processo que aplico
 em projetos profissionais (cujo código não é público).
+O processo completo, com templates, está no
+[ai-dev-playbook](https://github.com/pedroperesx/ai-dev-playbook).
 
 ## Desenvolvimento
 
