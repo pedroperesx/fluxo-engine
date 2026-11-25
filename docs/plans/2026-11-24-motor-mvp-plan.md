@@ -1,0 +1,90 @@
+# Motor MVP — plano de implementação
+
+> **Para agentes:** execute tarefa a tarefa, na ordem. Cada tarefa termina com `yarn check` verde
+> e o checkbox marcado. Use as skills `typescript` e `testing` em todas; `new-block` nas tarefas 2 e 4.
+
+**Spec:** [`docs/specs/2026-11-24-motor-mvp-design.md`](../specs/2026-11-24-motor-mvp-design.md)
+
+**Arquitetura:** `http → modules → engine → shared`; `infrastructure` implementa portas e é ligada
+no composition root (`src/http/app.ts`).
+
+## Restrições globais
+
+- `engine/` sem I/O (lint bloqueia `node:*`, `fastify` e camadas externas).
+- Tipos do fluxo derivam do schema Zod — nenhuma interface paralela.
+- Erros de negócio são `AppError` com `code` estável; HTTP mapeia `code → status`.
+- Testes sem rede, relógio real ou aleatoriedade (fakes em `tests/support/`).
+
+---
+
+### Tarefa 1 — Base compartilhada
+
+- [ ] `src/shared/errors.ts`: `AppError(code, message, details?)` e união `ErrorCode`.
+- [ ] `src/shared/assert-never.ts`.
+- [ ] `src/config/env.ts`: `PORT`, `HOST`, `WEBHOOK_TIMEOUT_MS`, `WEBHOOK_ALLOW_PRIVATE` via Zod.
+
+**Pronto quando:** typecheck e lint verdes.
+
+### Tarefa 2 — Schema do fluxo e validação de grafo
+
+- [ ] `src/engine/flow-schema.ts`: schemas dos 6 blocos, `Condition` recursiva, `Flow`.
+- [ ] `outgoingRefs(block)` lista todas as referências de saída.
+- [ ] `parseFlow(input)`: Zod + grafo; lança `FLOW_INVALID` com **todos** os problemas; devolve
+      `{ flow, warnings }` (avisos de blocos inalcançáveis).
+- [ ] `tests/support/flow-builder.ts`.
+- [ ] Testes: fluxo válido; bloco malformado; `start` inexistente; `next` quebrado em cada tipo de
+      saída; vários erros juntos; aviso de inalcançável.
+
+### Tarefa 3 — Templates e condições
+
+- [ ] `src/engine/template.ts`: `render('Oi {{nome}}', vars)`; variável ausente → string vazia;
+      espaços tolerados (`{{ nome }}`); sem avaliação de expressão.
+- [ ] `src/engine/conditions.ts`: `evaluate(cond, vars)` com `eq|neq|contains|gt|lt|exists`,
+      `all`, `any`. Numérico inválido → `false`.
+- [ ] Testes de cada operador, aninhamento e casos de borda.
+
+### Tarefa 4 — `runFlow`
+
+- [ ] `src/engine/ports.ts`: `HttpClient`, `Clock`.
+- [ ] `src/engine/session.ts`: tipo `SessionState` e `newSession()`.
+- [ ] `src/engine/run-flow.ts`: retomada do `ask` (com `choices`/`retryText`), loop com
+      `MAX_STEPS`, handlers dos 6 blocos, `trace`.
+- [ ] `tests/support/fakes.ts`: `FakeHttpClient`, `FixedClock`.
+- [ ] Testes: caminho feliz; retomada; escolha inválida → retry; condição com `else`; webhook ok
+      (com `pick`); webhook erro → `onError`; webhook erro sem `onError` → `failed`; loop → `failed`
+      com `FLOW_STEP_LIMIT`; resposta em sessão finalizada → `SESSION_NOT_AWAITING`.
+
+### Tarefa 5 — Infraestrutura
+
+- [ ] `src/infrastructure/memory-repositories.ts`: `FlowRepository`, `SessionRepository`.
+- [ ] `src/infrastructure/safe-http-client.ts`: esquema, hosts bloqueados, DNS, timeout, limite
+      de corpo.
+- [ ] `src/infrastructure/system.ts`: `SystemClock`, `UuidGenerator`.
+- [ ] Testes do bloqueio de hosts (função pura `isBlockedAddress`) e do esquema.
+
+### Tarefa 6 — Casos de uso de chat
+
+- [ ] `src/modules/chat/ports.ts`: interfaces dos repositórios e `IdGenerator`.
+- [ ] `src/modules/chat/chat-service.ts`: `registerFlow`, `startSession`, `reply`, `getSession`.
+- [ ] `src/modules/chat/session-queue.ts`: serializa chamadas por `sessionId`.
+- [ ] Testes: início com variáveis iniciais; resposta; fluxo inexistente; **duas respostas
+      simultâneas não se sobrescrevem**.
+
+### Tarefa 7 — API HTTP
+
+- [ ] `src/http/app.ts` (`buildApp(deps)`), `src/http/routes.ts`, `src/http/error-handler.ts`,
+      `src/http/main.ts`.
+- [ ] Mapa `code → status`: `FLOW_INVALID 422`, `*_NOT_FOUND 404`, `SESSION_NOT_AWAITING 409`,
+      `VALIDATION 400`, resto `500` sem vazar mensagem interna.
+- [ ] Testes com `app.inject()`: ciclo completo do fluxo de exemplo; 422 com lista de erros; 404;
+      409; corpo inválido → 400.
+
+### Tarefa 8 — Exemplo e documentação
+
+- [ ] `examples/lead.json` usado pelo teste de ponta a ponta.
+- [ ] `docs/arquitetura.md`, `docs/blocos.md`, `README.md`.
+
+### Tarefa 9 — Revisão
+
+- [ ] Revisão com a skill `review`; relatório em `docs/reviews/`; corrigir confirmados com teste
+      de regressão.
