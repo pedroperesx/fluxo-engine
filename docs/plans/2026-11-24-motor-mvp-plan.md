@@ -56,18 +56,20 @@ no composition root (`src/http/app.ts`).
 
 ### Tarefa 5 — Infraestrutura
 
-- [ ] `src/infrastructure/memory-repositories.ts`: `FlowRepository`, `SessionRepository`.
-- [ ] `src/infrastructure/safe-http-client.ts`: esquema, hosts bloqueados, DNS, timeout, limite
+- [x] `src/infrastructure/memory-repositories.ts`: `FlowRepository`, `SessionRepository`.
+- [x] `src/infrastructure/safe-http-client.ts`: esquema, hosts bloqueados, DNS, timeout, limite
       de corpo.
-- [ ] `src/infrastructure/system.ts`: `SystemClock`, `UuidGenerator`.
-- [ ] Testes do bloqueio de hosts (função pura `isBlockedAddress`) e do esquema.
+- [x] `src/infrastructure/system.ts`: `SystemClock`, `UuidGenerator`.
+- [x] Testes do bloqueio de hosts (função pura `isBlockedAddress`) e do esquema.
 
 ### Tarefa 6 — Casos de uso de chat
 
-- [ ] `src/modules/chat/ports.ts`: interfaces dos repositórios e `IdGenerator`.
-- [ ] `src/modules/chat/chat-service.ts`: `registerFlow`, `startSession`, `reply`, `getSession`.
-- [ ] `src/modules/chat/session-queue.ts`: serializa chamadas por `sessionId`.
-- [ ] Testes: início com variáveis iniciais; resposta; fluxo inexistente; **duas respostas
+- [x] ~~`src/modules/chat/ports.ts`~~ → portas de repositório e `IdGenerator` foram para
+      `src/engine/ports.ts`. Motivo: o lint proíbe `infrastructure → modules`; com as portas no
+      domínio, a infraestrutura implementa interfaces explícitas sem violar a fronteira.
+- [x] `src/modules/chat/chat-service.ts`: `registerFlow`, `startSession`, `reply`, `getSession`.
+- [x] `src/modules/chat/session-queue.ts`: serializa chamadas por `sessionId`.
+- [x] Testes: início com variáveis iniciais; resposta; fluxo inexistente; **duas respostas
       simultâneas não se sobrescrevem**.
 
 ### Tarefa 7 — API HTTP

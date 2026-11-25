@@ -49,7 +49,7 @@ src/
 ```
 
 **Regra de dependência** (de fora para dentro): `http → modules → engine → shared`.
-`infrastructure` implementa portas de `engine`/`modules` e só é ligada a elas no composition root
+`infrastructure` implementa as portas declaradas em `engine/ports.ts` e só é ligada aos casos de uso no composition root
 (`src/http/app.ts`). Verificado por `no-restricted-imports` em `.oxlintrc.json`.
 
 ## Comandos
