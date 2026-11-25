@@ -19,38 +19,38 @@ no composition root (`src/http/app.ts`).
 
 ### Tarefa 1 — Base compartilhada
 
-- [ ] `src/shared/errors.ts`: `AppError(code, message, details?)` e união `ErrorCode`.
-- [ ] `src/shared/assert-never.ts`.
-- [ ] `src/config/env.ts`: `PORT`, `HOST`, `WEBHOOK_TIMEOUT_MS`, `WEBHOOK_ALLOW_PRIVATE` via Zod.
+- [x] `src/shared/errors.ts`: `AppError(code, message, details?)` e união `ErrorCode`.
+- [x] `src/shared/assert-never.ts`.
+- [x] `src/config/env.ts`: `PORT`, `HOST`, `WEBHOOK_TIMEOUT_MS`, `WEBHOOK_ALLOW_PRIVATE` via Zod.
 
 **Pronto quando:** typecheck e lint verdes.
 
 ### Tarefa 2 — Schema do fluxo e validação de grafo
 
-- [ ] `src/engine/flow-schema.ts`: schemas dos 6 blocos, `Condition` recursiva, `Flow`.
-- [ ] `outgoingRefs(block)` lista todas as referências de saída.
-- [ ] `parseFlow(input)`: Zod + grafo; lança `FLOW_INVALID` com **todos** os problemas; devolve
+- [x] `src/engine/flow-schema.ts`: schemas dos 6 blocos, `Condition` recursiva, `Flow`.
+- [x] `outgoingRefs(block)` lista todas as referências de saída.
+- [x] `parseFlow(input)`: Zod + grafo; lança `FLOW_INVALID` com **todos** os problemas; devolve
       `{ flow, warnings }` (avisos de blocos inalcançáveis).
-- [ ] `tests/support/flow-builder.ts`.
-- [ ] Testes: fluxo válido; bloco malformado; `start` inexistente; `next` quebrado em cada tipo de
+- [x] `tests/support/flow-builder.ts`.
+- [x] Testes: fluxo válido; bloco malformado; `start` inexistente; `next` quebrado em cada tipo de
       saída; vários erros juntos; aviso de inalcançável.
 
 ### Tarefa 3 — Templates e condições
 
-- [ ] `src/engine/template.ts`: `render('Oi {{nome}}', vars)`; variável ausente → string vazia;
+- [x] `src/engine/template.ts`: `render('Oi {{nome}}', vars)`; variável ausente → string vazia;
       espaços tolerados (`{{ nome }}`); sem avaliação de expressão.
-- [ ] `src/engine/conditions.ts`: `evaluate(cond, vars)` com `eq|neq|contains|gt|lt|exists`,
+- [x] `src/engine/conditions.ts`: `evaluate(cond, vars)` com `eq|neq|contains|gt|lt|exists`,
       `all`, `any`. Numérico inválido → `false`.
-- [ ] Testes de cada operador, aninhamento e casos de borda.
+- [x] Testes de cada operador, aninhamento e casos de borda.
 
 ### Tarefa 4 — `runFlow`
 
-- [ ] `src/engine/ports.ts`: `HttpClient`, `Clock`.
-- [ ] `src/engine/session.ts`: tipo `SessionState` e `newSession()`.
-- [ ] `src/engine/run-flow.ts`: retomada do `ask` (com `choices`/`retryText`), loop com
+- [x] `src/engine/ports.ts`: `HttpClient`, `Clock`.
+- [x] `src/engine/session.ts`: tipo `SessionState` e `newSession()`.
+- [x] `src/engine/run-flow.ts`: retomada do `ask` (com `choices`/`retryText`), loop com
       `MAX_STEPS`, handlers dos 6 blocos, `trace`.
-- [ ] `tests/support/fakes.ts`: `FakeHttpClient`, `FixedClock`.
-- [ ] Testes: caminho feliz; retomada; escolha inválida → retry; condição com `else`; webhook ok
+- [x] `tests/support/fakes.ts`: `FakeHttpClient`, `FixedClock`.
+- [x] Testes: caminho feliz; retomada; escolha inválida → retry; condição com `else`; webhook ok
       (com `pick`); webhook erro → `onError`; webhook erro sem `onError` → `failed`; loop → `failed`
       com `FLOW_STEP_LIMIT`; resposta em sessão finalizada → `SESSION_NOT_AWAITING`.
 
