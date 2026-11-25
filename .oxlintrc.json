@@ -1,0 +1,57 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "import", "vitest"],
+  "categories": { "correctness": "error", "suspicious": "warn" },
+  "rules": {
+    "no-console": ["warn", { "allow": ["warn", "error"] }],
+    "typescript/no-explicit-any": "error",
+    "import/no-cycle": "error"
+  },
+  "overrides": [
+    {
+      "files": ["src/engine/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [{
+            "group": ["**/modules/**", "**/infrastructure/**", "**/http/**", "**/config/**", "fastify", "node:*"],
+            "message": "engine/ é puro: só importa de engine/ e shared/. I/O entra por portas (engine/ports.ts)."
+          }]
+        }]
+      }
+    },
+    {
+      "files": ["src/modules/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [{
+            "group": ["**/http/**", "**/infrastructure/**", "fastify"],
+            "message": "modules/ orquestra engine via portas; não conhece HTTP nem implementações concretas."
+          }]
+        }]
+      }
+    },
+    {
+      "files": ["src/infrastructure/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [{
+            "group": ["**/http/**", "**/modules/**"],
+            "message": "infrastructure/ implementa portas; não depende de casos de uso nem de HTTP."
+          }]
+        }]
+      }
+    },
+    {
+      "files": ["src/shared/**", "src/config/**"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "patterns": [{
+            "group": ["**/engine/**", "**/modules/**", "**/infrastructure/**", "**/http/**"],
+            "message": "shared/ e config/ são folhas: não importam camadas de domínio."
+          }]
+        }]
+      }
+    }
+  ],
+  "ignorePatterns": ["node_modules", "coverage"]
+}

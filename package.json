@@ -1,0 +1,33 @@
+{
+  "name": "fluxo-engine",
+  "version": "0.1.0",
+  "description": "Motor de execução de fluxos conversacionais (chatbots) — runtime backend, declarativo e testável.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch src/http/main.ts",
+    "start": "tsx src/http/main.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint",
+    "lint:strict": "oxlint --deny-warnings",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "yarn typecheck && yarn lint:strict && yarn test"
+  },
+  "dependencies": {
+    "fastify": "^5.12.8",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22",
+    "oxlint": "^1.95.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
+  }
+}
