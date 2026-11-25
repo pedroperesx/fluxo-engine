@@ -5,10 +5,12 @@ const PLACEHOLDER = /\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}/g;
 /**
  * Substitui `{{nome}}` pelo valor da variável. Variável ausente vira string vazia.
  * Não avalia expressões — só nomes — de propósito (fluxo é dado, não código).
+ * `encode` é aplicado a cada valor substituído (não ao template): use `encodeURIComponent` em URLs
+ * para que uma resposta do usuário não altere caminho, query ou host.
  */
-export function render(template: string, variables: Variables): string {
+export function render(template: string, variables: Variables, encode: (value: string) => string = (value) => value): string {
   return template.replace(PLACEHOLDER, (_match, name: string) =>
-    Object.hasOwn(variables, name) ? (variables[name] ?? '') : '',
+    encode(Object.hasOwn(variables, name) ? (variables[name] ?? '') : ''),
   );
 }
 

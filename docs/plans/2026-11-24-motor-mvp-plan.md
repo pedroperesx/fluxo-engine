@@ -1,6 +1,6 @@
 # Motor MVP — plano de implementação
 
-> **Para agentes:** execute tarefa a tarefa, na ordem. Cada tarefa termina com `yarn check` verde
+> **Para agentes:** execute tarefa a tarefa, na ordem. Cada tarefa termina com `yarn verify` verde
 > e o checkbox marcado. Use as skills `typescript` e `testing` em todas; `new-block` nas tarefas 2 e 4.
 
 **Spec:** [`docs/specs/2026-11-24-motor-mvp-design.md`](../specs/2026-11-24-motor-mvp-design.md)
@@ -84,9 +84,13 @@ no composition root (`src/http/app.ts`).
 ### Tarefa 8 — Exemplo e documentação
 
 - [x] `examples/lead.json` usado pelo teste de ponta a ponta.
-- [ ] `docs/arquitetura.md`, `docs/blocos.md`, `README.md`.
+- [x] `docs/arquitetura.md`, `docs/blocos.md`, `README.md`.
 
 ### Tarefa 9 — Revisão
 
-- [ ] Revisão com a skill `review`; relatório em `docs/reviews/`; corrigir confirmados com teste
-      de regressão.
+- [x] Revisão com a skill `review`; relatório em `docs/reviews/`; corrigir confirmados com teste
+      de regressão. → [`docs/reviews/2026-11-24-motor-mvp.md`](../reviews/2026-11-24-motor-mvp.md):
+      8 confirmados e corrigidos, 2 plausíveis registrados.
+
+> **Nota (revisão R7):** este plano dizia `yarn check`, que no Yarn 1 é um comando nativo e não
+> rodava o script. Trocado por `yarn verify` acima.

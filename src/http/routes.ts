@@ -1,10 +1,11 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { variableNameSchema } from '../engine/flow-schema.ts';
 import type { ChatService } from '../modules/chat/chat-service.ts';
 
 const idParams = z.object({ id: z.string().min(1).max(100) });
 const startBody = z
-  .strictObject({ variables: z.record(z.string(), z.string().max(4096)).optional() })
+  .strictObject({ variables: z.record(variableNameSchema, z.string().max(4096)).optional() })
   .optional()
   .transform((body) => body ?? {});
 const replyBody = z.strictObject({ text: z.string().min(1).max(4096) });

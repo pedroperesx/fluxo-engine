@@ -5,7 +5,7 @@
       "Bash(yarn lint)",
       "Bash(yarn lint:strict)",
       "Bash(yarn test)",
-      "Bash(yarn check)",
+      "Bash(yarn verify)",
       "Bash(yarn vitest run:*)"
     ],
     "deny": [

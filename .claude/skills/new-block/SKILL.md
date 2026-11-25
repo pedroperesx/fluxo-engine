@@ -54,5 +54,5 @@ Se o bloco for de uso comum, use-o em `examples/` para que apareça no README.
 
 ## Definição de pronto
 
-`yarn check` verde **e** os 5 itens acima feitos. Se algum foi pulado de propósito, diga qual e
+`yarn verify` verde **e** os 5 itens acima feitos. Se algum foi pulado de propósito, diga qual e
 por quê ao entregar.

@@ -3,7 +3,7 @@ import { AppError } from '../shared/errors.ts';
 import { assertNever } from '../shared/assert-never.ts';
 
 const blockId = z.string().min(1).max(100);
-const variableName = z
+export const variableNameSchema = z
   .string()
   .regex(/^[A-Za-z_][A-Za-z0-9_]*$/, 'nome de variável deve ser um identificador (letras, dígitos, _)');
 const template = z.string().max(4096);
@@ -16,7 +16,7 @@ export type Comparison = {
 export type Condition = Comparison | { all: Condition[] } | { any: Condition[] };
 
 const comparisonSchema = z.strictObject({
-  var: variableName,
+  var: variableNameSchema,
   op: z.enum(['eq', 'neq', 'contains', 'gt', 'lt', 'exists']),
   value: template.optional(),
 });
@@ -38,7 +38,7 @@ const messageBlock = z.strictObject({
 const askBlock = z.strictObject({
   type: z.literal('ask'),
   text: template.min(1),
-  saveAs: variableName,
+  saveAs: variableNameSchema,
   choices: z.array(z.string().min(1)).min(1).optional(),
   retryText: template.optional(),
   next: blockId.optional(),
@@ -46,7 +46,7 @@ const askBlock = z.strictObject({
 
 const setBlock = z.strictObject({
   type: z.literal('set'),
-  variable: variableName,
+  variable: variableNameSchema,
   value: template,
   next: blockId.optional(),
 });
@@ -57,19 +57,24 @@ const conditionBlock = z.strictObject({
   else: blockId.optional(),
 });
 
-const webhookBlock = z.strictObject({
+const webhookBlock = z
+  .strictObject({
   type: z.literal('webhook'),
   method: z.enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']).default('POST'),
   url: template.min(1),
   headers: z.record(z.string(), template).optional(),
   /** Corpo JSON; strings dentro dele são renderizadas como template. */
   body: z.record(z.string(), z.unknown()).optional(),
-  saveAs: variableName.optional(),
+  saveAs: variableNameSchema.optional(),
   /** Caminho com pontos dentro da resposta JSON (ex.: `data.plan`). Sem `pick`, salva o corpo inteiro. */
   pick: z.string().min(1).optional(),
   next: blockId.optional(),
   onError: blockId.optional(),
-});
+  })
+  .refine((block) => !(block.method === 'GET' && block.body !== undefined), {
+    message: 'webhook GET não pode ter body',
+    path: ['body'],
+  });
 
 const endBlock = z.strictObject({
   type: z.literal('end'),
@@ -88,7 +93,7 @@ export const blockSchema = z.discriminatedUnion('type', [
 export const flowSchema = z.strictObject({
   id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,62}$/, 'id deve ser kebab-case minúsculo'),
   name: z.string().min(1).max(200),
-  variables: z.record(variableName, z.string()).default({}),
+  variables: z.record(variableNameSchema, z.string()).default({}),
   start: blockId,
   blocks: z.record(blockId, blockSchema).refine((blocks) => Object.keys(blocks).length > 0, {
     message: 'o fluxo precisa de pelo menos um bloco',

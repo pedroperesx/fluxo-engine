@@ -16,7 +16,7 @@
     "lint:strict": "oxlint --deny-warnings",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "yarn typecheck && yarn lint:strict && yarn test"
+    "verify": "yarn typecheck && yarn lint:strict && yarn test"
   },
   "dependencies": {
     "fastify": "^5.12.8",

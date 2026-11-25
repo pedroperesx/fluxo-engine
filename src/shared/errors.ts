@@ -7,6 +7,9 @@ export type ErrorCode =
   | 'SESSION_NOT_AWAITING'
   | 'FLOW_STEP_LIMIT'
   | 'WEBHOOK_FAILED'
+  | 'WEBHOOK_LIMIT'
+  | 'VARIABLE_TOO_LARGE'
+  | 'NOT_FOUND'
   | 'INTERNAL';
 
 /** Erro de negócio esperado. `code` é estável e é o que a camada HTTP mapeia para status. */

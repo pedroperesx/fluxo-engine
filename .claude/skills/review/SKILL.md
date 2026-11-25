@@ -41,5 +41,5 @@ Para cada candidato: escreva o teste que reproduz **ou** leia o código até pro
 
 ## 5. Correção
 
-Corrija os confirmados com teste de regressão, rode `yarn check` e atualize o relatório com o
+Corrija os confirmados com teste de regressão, rode `yarn verify` e atualize o relatório com o
 status de cada item (corrigido / adiado com motivo).

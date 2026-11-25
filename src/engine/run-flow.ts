@@ -8,6 +8,10 @@ import { render, renderDeep } from './template.ts';
 
 /** Passos máximos por chamada de `runFlow`. Ciclos são permitidos, mas cada chamada precisa parar. */
 export const MAX_STEPS = 100;
+/** Webhooks máximos por chamada: evita que uma resposta do usuário dispare uma rajada de requisições. */
+export const MAX_WEBHOOKS_PER_RUN = 10;
+/** Tamanho máximo de uma variável. Impede que um `set` em ciclo (`{{x}}{{x}}`) esgote a memória. */
+export const MAX_VARIABLE_LENGTH = 64 * 1024;
 
 export type OutgoingMessage = { text: string; choices?: string[] };
 export type TraceEntry = { blockId: string; type: Block['type']; detail?: string };
@@ -30,6 +34,7 @@ export async function runFlow(
   const outbox: OutgoingMessage[] = [];
   const trace: TraceEntry[] = [];
   let cursor = session.cursor;
+  const budget = { webhooks: 0 };
 
   const finish = (patch: Pick<SessionState, 'status' | 'cursor'> & { error?: NonNullable<SessionState['error']> }): RunResult => {
     // Um erro antigo nunca sobrevive a uma nova execução: só vale o `error` deste resultado.
@@ -85,7 +90,7 @@ export async function runFlow(
 
     const entry: TraceEntry = { blockId: cursor, type: block.type };
     trace.push(entry);
-    const outcome = await step(block, variables, outbox, entry, services);
+    const outcome = await step(block, variables, outbox, entry, budget, services);
 
     if (outcome.kind === 'await') return finish({ status: 'awaiting_reply', cursor });
     if (outcome.kind === 'fail') {
@@ -102,6 +107,7 @@ async function step(
   variables: Record<string, string>,
   outbox: OutgoingMessage[],
   entry: TraceEntry,
+  budget: { webhooks: number },
   services: EngineServices,
 ): Promise<StepOutcome> {
   switch (block.type) {
@@ -116,9 +122,14 @@ async function step(
       });
       return { kind: 'await' };
 
-    case 'set':
-      variables[block.variable] = render(block.value, variables);
+    case 'set': {
+      const value = render(block.value, variables);
+      if (value.length > MAX_VARIABLE_LENGTH) {
+        return { kind: 'fail', code: 'VARIABLE_TOO_LARGE', message: `"${block.variable}" excederia ${MAX_VARIABLE_LENGTH} caracteres` };
+      }
+      variables[block.variable] = value;
       return { kind: 'next', next: block.next ?? null };
+    }
 
     case 'condition': {
       const index = block.branches.findIndex((branch) => evaluate(branch.when, variables));
@@ -127,17 +138,25 @@ async function step(
     }
 
     case 'webhook':
+      if (budget.webhooks >= MAX_WEBHOOKS_PER_RUN) {
+        return { kind: 'fail', code: 'WEBHOOK_LIMIT', message: `Mais de ${MAX_WEBHOOKS_PER_RUN} webhooks numa única chamada` };
+      }
+      budget.webhooks += 1;
       try {
         const response = await services.httpClient.request({
           method: block.method,
-          url: render(block.url, variables),
+          url: render(block.url, variables, encodeURIComponent),
           headers: Object.fromEntries(
             Object.entries(block.headers ?? {}).map(([key, value]) => [key, render(value, variables)]),
           ),
           ...(block.body ? { body: renderDeep(block.body, variables) } : {}),
         });
         if (response.status >= 400) throw new Error(`status HTTP ${response.status}`);
-        if (block.saveAs) variables[block.saveAs] = stringify(pick(response.body, block.pick));
+        if (block.saveAs) {
+          const value = stringify(pick(response.body, block.pick));
+          if (value.length > MAX_VARIABLE_LENGTH) throw new Error(`resposta maior que ${MAX_VARIABLE_LENGTH} caracteres`);
+          variables[block.saveAs] = value;
+        }
         entry.detail = `status ${response.status}`;
         return { kind: 'next', next: block.next ?? null };
       } catch (error) {

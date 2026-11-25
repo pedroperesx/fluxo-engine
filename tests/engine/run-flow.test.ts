@@ -121,7 +121,7 @@ describe('runFlow', () => {
     expect(http.requests).toEqual([
       {
         method: 'POST',
-        url: 'https://api.exemplo.com/leads/a@b.com',
+        url: 'https://api.exemplo.com/leads/a%40b.com', // valores na URL são codificados (revisão R2)
         headers: { 'x-origem': 'site' },
         body: { email: 'a@b.com', tags: ['site'] },
       },

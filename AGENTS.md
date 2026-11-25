@@ -60,7 +60,7 @@ yarn dev            # servidor com reload (porta em PORT, padrão 3000)
 yarn typecheck      # tsc --noEmit — meta: 0 erros
 yarn lint:strict    # oxlint sem warnings (inclui as fronteiras de camada)
 yarn test           # vitest run
-yarn check          # os três acima — é a definição de pronto
+yarn verify          # os três acima — é a definição de pronto
 yarn vitest run tests/engine/run-flow.test.ts   # um arquivo
 yarn vitest run -t "loop"                       # filtra por nome
 ```
@@ -71,7 +71,7 @@ yarn vitest run -t "loop"                       # filtra por nome
    objetivo, fora de escopo, decisões e alternativas descartadas.
 2. **Spec aprovada vira plano** em `docs/plans/AAAA-MM-DD-<tema>-plan.md`: tarefas pequenas, cada
    uma com arquivos tocados, teste que prova e critério de pronto.
-3. **Implemente tarefa a tarefa**, teste junto com o código (não depois). Rode `yarn check` ao
+3. **Implemente tarefa a tarefa**, teste junto com o código (não depois). Rode `yarn verify` ao
    fim de cada tarefa.
 4. **Revise antes de fechar**: a revisão segue a skill `review` e o relatório fica em
    `docs/reviews/`.
